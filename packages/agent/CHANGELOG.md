@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Automatic shake no longer shortens tool results before the model has seen them ([#25273](https://github.com/can1357/oh-my-pi/issues/25273)).
+
 ## [19.9.1] - 2026-12-30
 
 ### Fixed

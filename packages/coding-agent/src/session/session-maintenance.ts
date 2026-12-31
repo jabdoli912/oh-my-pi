@@ -1559,6 +1559,7 @@ export class SessionMaintenance {
 	#idleShakeConfig(contextTokens: number): ShakeConfig {
 		return {
 			...AGGRESSIVE_SHAKE_CONFIG,
+			protectUnreadToolResults: true,
 			targetTokens: this.#compactionSettings.spotlightTargetTokens ?? DEFAULT_SPOTLIGHT_COMPACT_TARGET_TOKENS,
 			minSavings: Math.ceil(contextTokens * IDLE_SHAKE_MIN_SAVINGS_RATIO),
 		};
@@ -1671,7 +1672,7 @@ export class SessionMaintenance {
 		if (!isCurrent()) return false;
 		try {
 			const result = await this.shake("elide", {
-				config: DEFAULT_SHAKE_CONFIG,
+				config: { ...DEFAULT_SHAKE_CONFIG, protectUnreadToolResults: false },
 				requireArtifact: true,
 				isCurrent,
 				toolResultsOnly: true,

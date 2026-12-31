@@ -448,6 +448,24 @@ describe("planProgressiveShake", () => {
 		expect(result?.content).toEqual([{ type: "text", text: answer }]);
 	});
 
+	test("auto-shake can elide dead-weight output only after the next assistant message", () => {
+		const call = createAssistantMessage([
+			{ type: "toolCall", id: "search-1", name: "search", arguments: { pattern: "TODO" } },
+		]);
+		const result = toolResult("search", uselessText, { toolCallId: "search-1", useless: true });
+		const entries = [call, result].map(messageEntry);
+		const config = { ...DEFAULT_SHAKE_CONFIG, minSavings: 0 };
+		const options = { artifactId: "7" };
+		applyShakeRegions(planProgressiveShake(entries, tokenizer, config, options).items);
+		expect(convertMessageToLlm(result)?.content).toEqual([{ type: "text", text: uselessText }]);
+
+		entries.push(messageEntry(assistantText("No matches; try a different search.")));
+		applyShakeRegions(planProgressiveShake(entries, tokenizer, config, options).items);
+		expect(convertMessageToLlm(result)?.content).toEqual([
+			{ type: "text", text: expect.stringContaining("recover:") },
+		]);
+	});
+
 	test("collapses low-relevance paired (toolCall, toolResult) exchanges atomically to protect high-relevance turns", () => {
 		const entries: SessionMessageEntry[] = [];
 		for (let i = 0; i < 12; i++) {

@@ -59,6 +59,8 @@ import {
 export interface ShakeConfig {
 	/** Keep the most recent context tokens (across all entries) intact during Stages 1–3. */
 	protectTokens: number;
+	/** Keep tool results after the latest assistant message intact in every stage. */
+	protectUnreadToolResults?: boolean;
 	/** Only shake when total estimated savings meets this threshold. */
 	minSavings: number;
 	/** Tool-result protection matchers. String entries protect every result from that tool; predicates may inspect the paired tool call. */
@@ -101,6 +103,7 @@ export interface ShakeConfig {
 /** Auto-shake config: protects the live tail, conservative thresholds. */
 export const DEFAULT_SHAKE_CONFIG: ShakeConfig = {
 	protectTokens: 16_000,
+	protectUnreadToolResults: true,
 	minSavings: 4_000,
 	protectedTools: [...BASE_PROTECTED_TOOLS, isArtifactRecoveryToolResult],
 	fenceMinTokens: 400,
@@ -735,6 +738,7 @@ function scanBranchRegions(
 		const turnIndex = turnByEntry[i];
 		const inProtectTail = accumulatedAfter[i] < config.protectTokens;
 		const toolResult = getToolResultMessage(entry);
+		if (toolResult && config.protectUnreadToolResults && i > lastAssistantEntryIndex) continue;
 		const uselessResult = toolResult !== undefined && toolResult.useless === true && toolResult.isError !== true;
 
 		if (!options.includeProtectedTail && !uselessResult && inProtectTail) continue;
